@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Animated, Platform, StyleSheet, View } from 'react-native';
-import { colors } from './theme';
+import { type Colors } from './theme';
+import { useStyles, useTheme } from './appearance';
 
 /** Full-screen Duesly logo, gently pulsing, shown while the app gets ready. */
 export function Loader() {
+  const { colors, dark } = useTheme();
+  const styles = useStyles(makeStyles);
   const [pulse] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -23,7 +26,7 @@ export function Loader() {
   return (
     <View style={styles.screen} accessibilityRole="progressbar" accessibilityLabel="Loading Duesly">
       <Animated.Image
-        source={require('../../assets/logo.png')}
+        source={dark ? require('../../assets/logo-dark.png') : require('../../assets/logo.png')}
         style={[styles.logo, { transform: [{ scale }] }]}
         resizeMode="contain"
       />
@@ -32,13 +35,14 @@ export function Loader() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 32,
-    backgroundColor: colors.bg,
-  },
-  logo: { width: 180, height: 167 },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    screen: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 32,
+      backgroundColor: colors.bg,
+    },
+    logo: { width: 180, height: 167 },
+  });

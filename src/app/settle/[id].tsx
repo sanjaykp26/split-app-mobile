@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Icon } from '@/components/icons';
-import { colors, fonts } from '@/components/theme';
+import { fonts, type Colors } from '@/components/theme';
 import { Avatar, Button, Empty, Field, goBack, Header, Heading, Screen } from '@/components/ui';
 import {
   formatMoney,
@@ -13,6 +13,7 @@ import {
   type PaymentMethod,
 } from '@/lib/ledger';
 import { newId, useStore } from '@/lib/store';
+import { useStyles, useTheme } from '@/components/appearance';
 
 const METHODS: [PaymentMethod, string][] = [
   ['upi', 'UPI'],
@@ -21,6 +22,8 @@ const METHODS: [PaymentMethod, string][] = [
 ];
 
 export default function SettleUp() {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { groups, expenses, payments, nameOf, addPayment, saving } = useStore();
   const [paymentId] = useState(newId);
@@ -179,58 +182,59 @@ export default function SettleUp() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, gap: 2 },
-  block: { gap: 6 },
-  notice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    backgroundColor: colors.accentSoft,
-    borderRadius: 14,
-    padding: 12,
-  },
-  noticeText: { flex: 1, fontFamily: fonts.regular, fontSize: 13, color: colors.accentDark },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    minHeight: 60,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: colors.cardBorder,
-    backgroundColor: colors.card,
-  },
-  rowOn: { borderColor: colors.accent },
-  name: { fontFamily: fonts.semi, fontSize: 15, color: colors.text },
-  sub: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted },
-  amount: { fontFamily: fonts.semi, fontSize: 15 },
-  hero: {
-    backgroundColor: colors.ink,
-    borderRadius: 22,
-    padding: 18,
-    alignItems: 'center',
-    gap: 4,
-  },
-  heroLabel: { fontFamily: fonts.regular, fontSize: 13, color: colors.onInk },
-  heroRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  heroAmount: { fontFamily: fonts.display, fontSize: 40, color: '#FFFFFF' },
-  heroInput: { padding: 0, maxWidth: 260 },
-  label: { fontFamily: fonts.semi, fontSize: 13, color: colors.label },
-  methods: { flexDirection: 'row', gap: 8 },
-  method: {
-    flex: 1,
-    height: 44,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.inputBorder,
-    backgroundColor: colors.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  methodOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  methodText: { fontFamily: fonts.medium, fontSize: 14, color: colors.text },
-  methodTextOn: { fontFamily: fonts.semi, color: '#FFFFFF' },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    flex: { flex: 1, gap: 2 },
+    block: { gap: 6 },
+    notice: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      backgroundColor: colors.accentSoft,
+      borderRadius: 14,
+      padding: 12,
+    },
+    noticeText: { flex: 1, fontFamily: fonts.regular, fontSize: 13, color: colors.accentDark },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      minHeight: 60,
+      paddingVertical: 8,
+      paddingHorizontal: 12,
+      borderRadius: 16,
+      borderWidth: 2,
+      borderColor: colors.cardBorder,
+      backgroundColor: colors.card,
+    },
+    rowOn: { borderColor: colors.accent },
+    name: { fontFamily: fonts.semi, fontSize: 15, color: colors.text },
+    sub: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted },
+    amount: { fontFamily: fonts.semi, fontSize: 15 },
+    hero: {
+      backgroundColor: colors.ink,
+      borderRadius: 22,
+      padding: 18,
+      alignItems: 'center',
+      gap: 4,
+    },
+    heroLabel: { fontFamily: fonts.regular, fontSize: 13, color: colors.onInk },
+    heroRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+    heroAmount: { fontFamily: fonts.display, fontSize: 40, color: '#FFFFFF' },
+    heroInput: { padding: 0, maxWidth: 260 },
+    label: { fontFamily: fonts.semi, fontSize: 13, color: colors.label },
+    methods: { flexDirection: 'row', gap: 8 },
+    method: {
+      flex: 1,
+      height: 44,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      backgroundColor: colors.card,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    methodOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+    methodText: { fontFamily: fonts.medium, fontSize: 14, color: colors.text },
+    methodTextOn: { fontFamily: fonts.semi, color: '#FFFFFF' },
+  });

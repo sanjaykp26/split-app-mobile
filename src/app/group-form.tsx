@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '@/components/icons';
-import { colors, fonts } from '@/components/theme';
+import { fonts, type Colors } from '@/components/theme';
 import {
   Avatar,
   Button,
@@ -16,6 +16,7 @@ import {
 } from '@/components/ui';
 import { ME, validateName, type Group, type GroupIcon } from '@/lib/ledger';
 import { newId, useStore } from '@/lib/store';
+import { useStyles, useTheme } from '@/components/appearance';
 
 const ICONS: [GroupIcon, string][] = [
   ['trip', 'Trip'],
@@ -25,6 +26,8 @@ const ICONS: [GroupIcon, string][] = [
 ];
 
 export default function GroupForm() {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { groups, expenses, payments, saveGroup, deleteGroup, saving } = useStore();
   const [createdId] = useState(newId);
@@ -156,20 +159,21 @@ export default function GroupForm() {
   );
 }
 
-const styles = StyleSheet.create({
-  icons: { flexDirection: 'row', gap: 10 },
-  iconChoice: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 10,
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    backgroundColor: colors.card,
-  },
-  iconChosen: { borderColor: colors.accent },
-  iconLabel: { fontFamily: fonts.medium, fontSize: 12, color: colors.text },
-  member: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  memberName: { flex: 1, fontFamily: fonts.medium, fontSize: 15, color: colors.text },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    icons: { flexDirection: 'row', gap: 10 },
+    iconChoice: {
+      flex: 1,
+      alignItems: 'center',
+      gap: 6,
+      paddingVertical: 10,
+      borderRadius: 16,
+      borderWidth: 2,
+      borderColor: 'transparent',
+      backgroundColor: colors.card,
+    },
+    iconChosen: { borderColor: colors.accent },
+    iconLabel: { fontFamily: fonts.medium, fontSize: 12, color: colors.text },
+    member: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    memberName: { flex: 1, fontFamily: fonts.medium, fontSize: 15, color: colors.text },
+  });

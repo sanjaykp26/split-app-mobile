@@ -5,15 +5,26 @@ import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { SpaceGrotesk_600SemiBold } from '@expo-google-fonts/space-grotesk/600SemiBold';
 import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk/700Bold';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Loader } from '@/components/loader';
-import { colors } from '@/components/theme';
+import { type Colors } from '@/components/theme';
 import { Button, Empty } from '@/components/ui';
 import { StoreProvider, useStore } from '@/lib/store';
+import { AppearanceProvider, useStyles, useTheme } from '@/components/appearance';
 
 export default function RootLayout() {
+  return (
+    <AppearanceProvider>
+      <App />
+    </AppearanceProvider>
+  );
+}
+
+function App() {
   const [loaded, error] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -22,18 +33,35 @@ export default function RootLayout() {
     SpaceGrotesk_600SemiBold,
     SpaceGrotesk_700Bold,
   });
+  const { dark, colors } = useTheme();
+  // Used by the navigators for anything a screen doesn't paint itself.
+  const base = dark ? DarkTheme : DefaultTheme;
+  const navigationTheme = {
+    ...base,
+    colors: { ...base.colors, background: colors.bg, card: colors.card, text: colors.text },
+  };
+
+  // The window behind the app, seen during transitions.
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(colors.bg).catch(() => {});
+  }, [colors.bg]);
+
   // If a font fails to load, carry on with the system font.
   if (!loaded && !error) return <Loader />;
 
   return (
     <StoreProvider>
-      <StatusBar style="dark" />
-      <Screens />
+      <StatusBar style={dark ? 'light' : 'dark'} />
+      <ThemeProvider value={navigationTheme}>
+        <Screens />
+      </ThemeProvider>
     </StoreProvider>
   );
 }
 
 function Screens() {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const { status, problem, retry, signOut } = useStore();
 
   if (status === 'loading') {
@@ -66,12 +94,13 @@ function Screens() {
   );
 }
 
-const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    justifyContent: 'center',
-    gap: 14,
-    padding: 24,
-    backgroundColor: colors.bg,
-  },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    center: {
+      flex: 1,
+      justifyContent: 'center',
+      gap: 14,
+      padding: 24,
+      backgroundColor: colors.bg,
+    },
+  });

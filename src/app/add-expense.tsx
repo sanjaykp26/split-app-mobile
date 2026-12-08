@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Icon } from '@/components/icons';
-import { colors, fonts } from '@/components/theme';
+import { fonts, type Colors } from '@/components/theme';
 import {
   Avatar,
   Button,
@@ -26,6 +26,7 @@ import {
   type Group,
 } from '@/lib/ledger';
 import { newId, useStore } from '@/lib/store';
+import { useStyles, useTheme } from '@/components/appearance';
 
 type Mode = 'equal' | 'exact' | 'percent';
 
@@ -100,6 +101,8 @@ function ExpenseForm({
   groups: Group[];
   onPickGroup: (id: string) => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const { addExpense, updateExpense, deleteExpense, saving } = useStore();
   const [saved] = useState(() => (expense ? savedSplit(expense, group) : null));
   // Chosen once, so saving again after a lost reply adds nothing twice.
@@ -311,7 +314,7 @@ function ExpenseForm({
                 style={styles.memberTap}
               >
                 <View style={[styles.checkbox, on && styles.checked]}>
-                  {on && <Icon name="check" size={14} color="#FFFFFF" width={3} />}
+                  {on && <Icon name="check" size={14} color={colors.onAccent} width={3} />}
                 </View>
                 <Avatar group={group} id={member.id} name={member.name} size={32} />
                 <Text style={styles.memberName} numberOfLines={1}>
@@ -366,6 +369,8 @@ function Dropdown({
   selected: string;
   onSelect: (id: string) => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   return (
     <View style={styles.block}>
       <Text style={styles.label}>{label}</Text>
@@ -402,87 +407,88 @@ function Dropdown({
   );
 }
 
-const styles = StyleSheet.create({
-  block: { gap: 6 },
-  label: { fontFamily: fonts.semi, fontSize: 13, color: colors.label },
-  error: { fontFamily: fonts.regular, fontSize: 13, color: colors.negative },
-  amountBox: {
-    height: 64,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.inputBorder,
-    backgroundColor: colors.card,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    gap: 6,
-  },
-  rupee: { fontFamily: fonts.displaySemi, fontSize: 30, color: colors.muted },
-  amount: { flex: 1, minWidth: 0, fontFamily: fonts.display, fontSize: 30, color: colors.text },
-  pair: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  half: { flex: 1 },
-  select: {
-    height: 48,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.inputBorder,
-    backgroundColor: colors.card,
-    paddingHorizontal: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  selectText: { flex: 1, fontFamily: fonts.medium, fontSize: 15, color: colors.text },
-  centered: { textAlign: 'center' },
-  faded: { opacity: 0.3 },
-  menu: {
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.inputBorder,
-    backgroundColor: colors.card,
-    paddingHorizontal: 12,
-  },
-  option: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  splitTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
-  summary: {
-    flexShrink: 1,
-    textAlign: 'right',
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    color: colors.muted,
-  },
-  member: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
-  memberTap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
-  checkbox: {
-    width: 20,
-    height: 20,
-    borderRadius: 5,
-    borderWidth: 1.5,
-    borderColor: colors.faint,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checked: { backgroundColor: colors.accent, borderColor: colors.accent },
-  memberName: { flex: 1, fontFamily: fonts.medium, fontSize: 15, color: colors.text },
-  share: { fontFamily: fonts.semi, fontSize: 15, color: colors.text },
-  entry: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    width: 104,
-    height: 40,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.inputBorder,
-    paddingHorizontal: 8,
-  },
-  entryInput: {
-    flex: 1,
-    minWidth: 0,
-    textAlign: 'right',
-    fontFamily: fonts.semi,
-    fontSize: 15,
-    color: colors.text,
-  },
-  unit: { fontFamily: fonts.medium, fontSize: 14, color: colors.muted },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    block: { gap: 6 },
+    label: { fontFamily: fonts.semi, fontSize: 13, color: colors.label },
+    error: { fontFamily: fonts.regular, fontSize: 13, color: colors.negative },
+    amountBox: {
+      height: 64,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      backgroundColor: colors.card,
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 16,
+      gap: 6,
+    },
+    rupee: { fontFamily: fonts.displaySemi, fontSize: 30, color: colors.muted },
+    amount: { flex: 1, minWidth: 0, fontFamily: fonts.display, fontSize: 30, color: colors.text },
+    pair: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+    half: { flex: 1 },
+    select: {
+      height: 48,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      backgroundColor: colors.card,
+      paddingHorizontal: 12,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    selectText: { flex: 1, fontFamily: fonts.medium, fontSize: 15, color: colors.text },
+    centered: { textAlign: 'center' },
+    faded: { opacity: 0.3 },
+    menu: {
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      backgroundColor: colors.card,
+      paddingHorizontal: 12,
+    },
+    option: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 },
+    splitTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
+    summary: {
+      flexShrink: 1,
+      textAlign: 'right',
+      fontFamily: fonts.regular,
+      fontSize: 13,
+      color: colors.muted,
+    },
+    member: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
+    memberTap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
+    checkbox: {
+      width: 20,
+      height: 20,
+      borderRadius: 5,
+      borderWidth: 1.5,
+      borderColor: colors.faint,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    checked: { backgroundColor: colors.accent, borderColor: colors.accent },
+    memberName: { flex: 1, fontFamily: fonts.medium, fontSize: 15, color: colors.text },
+    share: { fontFamily: fonts.semi, fontSize: 15, color: colors.text },
+    entry: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      width: 104,
+      height: 40,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      paddingHorizontal: 8,
+    },
+    entryInput: {
+      flex: 1,
+      minWidth: 0,
+      textAlign: 'right',
+      fontFamily: fonts.semi,
+      fontSize: 15,
+      color: colors.text,
+    },
+    unit: { fontFamily: fonts.medium, fontSize: 14, color: colors.muted },
+  });

@@ -2,7 +2,8 @@ import { router, Tabs } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/icons';
-import { colors, fonts } from '@/components/theme';
+import { fonts, type Colors } from '@/components/theme';
+import { useStyles, useTheme } from '@/components/appearance';
 
 const tab = (title: string, icon: IconName) => ({
   title,
@@ -12,6 +13,8 @@ const tab = (title: string, icon: IconName) => ({
 });
 
 export default function TabLayout() {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const insets = useSafeAreaInsets();
   return (
     <Tabs
@@ -43,7 +46,7 @@ export default function TabLayout() {
                 accessibilityLabel="Add expense"
                 style={styles.fab}
               >
-                <Icon name="plus" size={26} color="#FFFFFF" width={2.4} />
+                <Icon name="plus" size={26} color={colors.onAccent} width={2.4} />
               </Pressable>
             </View>
           ),
@@ -55,16 +58,17 @@ export default function TabLayout() {
   );
 }
 
-const styles = StyleSheet.create({
-  slot: { flex: 1, alignItems: 'center' },
-  fab: {
-    width: 56,
-    height: 56,
-    marginTop: -24,
-    borderRadius: 28,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-    boxShadow: '0px 8px 20px rgba(14, 124, 102, 0.35)',
-  },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    slot: { flex: 1, alignItems: 'center' },
+    fab: {
+      width: 56,
+      height: 56,
+      marginTop: -24,
+      borderRadius: 28,
+      backgroundColor: colors.accent,
+      alignItems: 'center',
+      justifyContent: 'center',
+      boxShadow: '0px 8px 20px rgba(14, 124, 102, 0.35)',
+    },
+  });

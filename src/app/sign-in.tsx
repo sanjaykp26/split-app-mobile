@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, fonts } from '@/components/theme';
+import { fonts, type Colors } from '@/components/theme';
 import { Button, Empty, Field, PageTitle, Screen } from '@/components/ui';
 import { useStore } from '@/lib/store';
+import { useStyles, useTheme } from '@/components/appearance';
 
 export default function SignIn() {
+  const { dark } = useTheme();
+  const styles = useStyles(makeStyles);
   const { signIn, register } = useStore();
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
@@ -33,7 +36,7 @@ export default function SignIn() {
     <Screen>
       <View style={styles.intro}>
         <Image
-          source={require('../../assets/logo.png')}
+          source={dark ? require('../../assets/logo-dark.png') : require('../../assets/logo.png')}
           style={styles.logo}
           resizeMode="contain"
           accessibilityLabel="Duesly"
@@ -87,9 +90,10 @@ export default function SignIn() {
   );
 }
 
-const styles = StyleSheet.create({
-  intro: { gap: 6, paddingTop: 24 },
-  logo: { width: 150, height: 139, alignSelf: 'center', marginBottom: 12 },
-  switch: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  link: { fontFamily: fonts.semi, fontSize: 14, color: colors.accent },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    intro: { gap: 6, paddingTop: 24 },
+    logo: { width: 150, height: 139, alignSelf: 'center', marginBottom: 12 },
+    switch: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+    link: { fontFamily: fonts.semi, fontSize: 14, color: colors.accent },
+  });

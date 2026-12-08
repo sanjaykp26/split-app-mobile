@@ -11,10 +11,13 @@ import {
   type Payment,
 } from '@/lib/ledger';
 import { useStore } from '@/lib/store';
-import { colors, fonts } from './theme';
-import { Avatar, Empty, GroupBadge } from './ui';
+import { fonts, type Colors } from './theme';
+import { Avatar, Empty, ExpenseBadge, GroupBadge } from './ui';
+import { useStyles, useTheme } from './appearance';
 
 export function GroupRow({ group }: { group: Group }) {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const { expenses, payments } = useStore();
   const count = expenses.filter((e) => e.groupId === group.id).length;
   const mine = getBalances(group, expenses, payments).get(ME) ?? 0;
@@ -50,6 +53,8 @@ export function GroupRow({ group }: { group: Group }) {
 
 /** The latest expenses and payments across all groups. */
 export function ActivityList({ limit }: { limit?: number }) {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const { expenses, payments, groups, nameOf } = useStore();
   const items: (Expense | Payment)[] = [...expenses, ...payments]
     .sort((a, b) => b.createdAt - a.createdAt)
@@ -87,7 +92,11 @@ export function ActivityList({ limit }: { limit?: number }) {
 
         return (
           <View key={item.id} style={styles.activity}>
-            <Avatar group={group} id={actor} name={actorName} />
+            {'paidBy' in item ? (
+              <ExpenseBadge description={item.description} size={36} />
+            ) : (
+              <Avatar group={group} id={actor} name={actorName} />
+            )}
             <View style={styles.main}>
               <Text style={styles.headline}>
                 <Text style={styles.strong}>{actorName}</Text> {headline}
@@ -107,28 +116,29 @@ export function plural(count: number, word: string): string {
   return `${count} ${word}${count === 1 ? '' : 's'}`;
 }
 
-const styles = StyleSheet.create({
-  groupRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.cardBorder,
-    borderRadius: 18,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-  },
-  main: { flex: 1, gap: 2 },
-  end: { alignItems: 'flex-end', gap: 2 },
-  title: { fontFamily: fonts.semi, fontSize: 15, color: colors.text },
-  sub: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted },
-  hint: { fontFamily: fonts.regular, fontSize: 12, color: colors.muted },
-  amount: { fontFamily: fonts.semi, fontSize: 15 },
-  settled: { fontFamily: fonts.medium, fontSize: 13, color: colors.muted },
-  list: { gap: 14 },
-  activity: { flexDirection: 'row', gap: 12 },
-  headline: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.text },
-  strong: { fontFamily: fonts.semi },
-  detail: { fontFamily: fonts.medium, fontSize: 13 },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    groupRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.cardBorder,
+      borderRadius: 18,
+      paddingVertical: 12,
+      paddingHorizontal: 14,
+    },
+    main: { flex: 1, gap: 2 },
+    end: { alignItems: 'flex-end', gap: 2 },
+    title: { fontFamily: fonts.semi, fontSize: 15, color: colors.text },
+    sub: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted },
+    hint: { fontFamily: fonts.regular, fontSize: 12, color: colors.muted },
+    amount: { fontFamily: fonts.semi, fontSize: 15 },
+    settled: { fontFamily: fonts.medium, fontSize: 13, color: colors.muted },
+    list: { gap: 14 },
+    activity: { flexDirection: 'row', gap: 12 },
+    headline: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.text },
+    strong: { fontFamily: fonts.semi },
+    detail: { fontFamily: fonts.medium, fontSize: 13 },
+  });

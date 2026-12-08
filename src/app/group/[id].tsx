@@ -2,15 +2,16 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { expenseIcon, Icon } from '@/components/icons';
+import { Icon } from '@/components/icons';
 import { plural } from '@/components/rows';
-import { colors, fonts } from '@/components/theme';
+import { fonts, type Colors } from '@/components/theme';
 import {
   Avatar,
   Button,
   Card,
   confirm,
   Empty,
+  ExpenseBadge,
   goBack,
   GroupBadge,
   Header,
@@ -21,10 +22,13 @@ import {
 import { longDay, shortDay, toDay } from '@/lib/format';
 import { formatMoney, getBalances, ME, myEffect, simplifyDebts } from '@/lib/ledger';
 import { useStore } from '@/lib/store';
+import { useStyles, useTheme } from '@/components/appearance';
 
 type Tab = 'expenses' | 'balances' | 'totals';
 
 export default function GroupDetail() {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const store = useStore();
   const { groups, myName, nameOf } = store;
@@ -164,9 +168,7 @@ export default function GroupDetail() {
                         router.push({ pathname: '/add-expense', params: { expenseId: expense.id } })
                       }
                     >
-                      <View style={styles.rowIcon}>
-                        <Icon name={expenseIcon(expense.description)} color={colors.text} />
-                      </View>
+                      <ExpenseBadge description={expense.description} />
                       <View style={styles.flex}>
                         <Text style={styles.rowTitle} numberOfLines={1}>
                           {expense.description}
@@ -275,52 +277,53 @@ export default function GroupDetail() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, gap: 2 },
-  between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
-  title: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  name: { fontFamily: fonts.display, fontSize: 26, letterSpacing: -0.5, color: colors.text },
-  sub: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted },
-  summaryLabel: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
-  summary: { fontFamily: fonts.display, fontSize: 24 },
-  line: { fontFamily: fonts.regular, fontSize: 13, color: colors.text },
-  lineAmount: { fontFamily: fonts.semi, fontSize: 14, color: colors.text },
-  actions: { flexDirection: 'row', gap: 10 },
-  day: {
-    fontFamily: fonts.semi,
-    fontSize: 12,
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
-    color: colors.muted,
-    paddingVertical: 4,
-  },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
-  rowIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.cardBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rowTitle: { fontFamily: fonts.semi, fontSize: 15, color: colors.text },
-  end: { alignItems: 'flex-end', gap: 2 },
-  hint: { fontFamily: fonts.regular, fontSize: 12, color: colors.muted },
-  person: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  fab: {
-    position: 'absolute',
-    right: 20,
-    height: 52,
-    paddingLeft: 16,
-    paddingRight: 20,
-    borderRadius: 26,
-    backgroundColor: colors.ink,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    boxShadow: '0px 10px 24px rgba(15, 42, 36, 0.3)',
-  },
-  fabText: { fontFamily: fonts.semi, fontSize: 15, color: '#FFFFFF' },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    flex: { flex: 1, gap: 2 },
+    between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
+    title: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+    name: { fontFamily: fonts.display, fontSize: 26, letterSpacing: -0.5, color: colors.text },
+    sub: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted },
+    summaryLabel: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
+    summary: { fontFamily: fonts.display, fontSize: 24 },
+    line: { fontFamily: fonts.regular, fontSize: 13, color: colors.text },
+    lineAmount: { fontFamily: fonts.semi, fontSize: 14, color: colors.text },
+    actions: { flexDirection: 'row', gap: 10 },
+    day: {
+      fontFamily: fonts.semi,
+      fontSize: 12,
+      letterSpacing: 0.6,
+      textTransform: 'uppercase',
+      color: colors.muted,
+      paddingVertical: 4,
+    },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
+    rowIcon: {
+      width: 40,
+      height: 40,
+      borderRadius: 12,
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.cardBorder,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    rowTitle: { fontFamily: fonts.semi, fontSize: 15, color: colors.text },
+    end: { alignItems: 'flex-end', gap: 2 },
+    hint: { fontFamily: fonts.regular, fontSize: 12, color: colors.muted },
+    person: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    fab: {
+      position: 'absolute',
+      right: 20,
+      height: 52,
+      paddingLeft: 16,
+      paddingRight: 20,
+      borderRadius: 26,
+      backgroundColor: colors.ink,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      boxShadow: '0px 10px 24px rgba(15, 42, 36, 0.3)',
+    },
+    fabText: { fontFamily: fonts.semi, fontSize: 15, color: '#FFFFFF' },
+  });

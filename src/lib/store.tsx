@@ -14,7 +14,7 @@ import { ME, type Expense, type Group, type Payment } from './ledger';
 import { notify } from './notify';
 import { loadToken, removeToken, saveToken } from './token';
 
-type User = { id: string; email: string; name: string };
+type User = { id: string; email: string; name: string; avatar?: string };
 type Data = { groups: Group[]; expenses: Expense[]; payments: Payment[] };
 const EMPTY: Data = { groups: [], expenses: [], payments: [] };
 
@@ -30,6 +30,7 @@ type Actions = {
   retry: () => Promise<void>;
   // These resolve to false, after telling the user, if nothing was saved.
   setMyName: (name: string) => Promise<boolean>;
+  setMyAvatar: (avatar: string) => Promise<boolean>;
   saveGroup: (group: Group) => Promise<boolean>;
   deleteGroup: (id: string) => Promise<boolean>;
   addExpense: (expense: Omit<Expense, 'createdAt'>) => Promise<boolean>;
@@ -49,6 +50,8 @@ type Store = Data &
     problem: string;
     saving: boolean;
     myName: string;
+    /** The chosen profile icon, or empty to show initials. */
+    myAvatar: string;
     email: string;
     nameOf: (groupId: string, memberId: string) => string;
   };
@@ -170,6 +173,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         save(async (token) => {
           setUser(await request<User>('PATCH', '/me', { token, body: { name } }));
         }),
+      setMyAvatar: (avatar) =>
+        save(async (token) => {
+          setUser(await request<User>('PATCH', '/me', { token, body: { avatar } }));
+        }),
       saveGroup: ({ id, ...body }) =>
         save(async (token) => {
           const group = await request<Group>('PUT', `/groups/${id}`, { token, body });
@@ -225,6 +232,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       problem,
       saving,
       myName: user?.name ?? '',
+      myAvatar: user?.avatar ?? '',
       email: user?.email ?? '',
       nameOf: (groupId, memberId) =>
         memberId === ME
