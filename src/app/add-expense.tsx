@@ -7,6 +7,7 @@ import {
   Avatar,
   Button,
   Card,
+  confirm,
   Empty,
   Field,
   goBack,
@@ -16,16 +17,35 @@ import {
   Segmented,
 } from '@/components/ui';
 import { shiftDay, shortDay, toDay } from '@/lib/format';
-import { formatMoney, ME, parseAmount, splitByWeight, type Group } from '@/lib/ledger';
+import {
+  formatMoney,
+  ME,
+  parseAmount,
+  splitByWeight,
+  type Expense,
+  type Group,
+} from '@/lib/ledger';
 import { newId, useStore } from '@/lib/store';
 
 type Mode = 'equal' | 'exact' | 'percent';
 
 export default function AddExpense() {
-  const { groupId } = useLocalSearchParams<{ groupId?: string }>();
-  const { groups } = useStore();
+  // With an expenseId the screen edits that expense instead of adding one.
+  const { groupId, expenseId } = useLocalSearchParams<{ groupId?: string; expenseId?: string }>();
+  const { groups, expenses } = useStore();
   const [picked, setPicked] = useState(groupId);
-  const group = groups.find((g) => g.id === picked) ?? groups[0];
+  const expense = expenses.find((e) => e.id === expenseId);
+  const group = expense
+    ? groups.find((g) => g.id === expense.groupId)
+    : (groups.find((g) => g.id === picked) ?? groups[0]);
+
+  if (expenseId && !expense) {
+    return (
+      <Screen>
+        <Header title="Expense not found" icon="close" />
+      </Screen>
+    );
+  }
 
   if (!group) {
     return (
@@ -38,28 +58,59 @@ export default function AddExpense() {
   }
 
   // The key resets the form when the group changes, as the members differ.
-  return <ExpenseForm key={group.id} group={group} groups={groups} onPickGroup={setPicked} />;
+  return (
+    <ExpenseForm
+      key={expense?.id ?? group.id}
+      expense={expense}
+      group={group}
+      groups={groups}
+      onPickGroup={setPicked}
+    />
+  );
+}
+
+/** The saved split as form values. Percentages aren't stored, so uneven splits open as exact. */
+function savedSplit(expense: Expense, group: Group) {
+  const included = group.members.filter((m) => m.id in expense.shares);
+  const even = splitByWeight(
+    expense.amountCents,
+    included.map(() => 1)
+  );
+  const equal = included.every((m, i) => expense.shares[m.id] === even[i]);
+  return {
+    mode: (equal ? 'equal' : 'exact') as Mode,
+    left: group.members.filter((m) => !(m.id in expense.shares)).map((m) => m.id),
+    exact: Object.fromEntries(included.map((m) => [m.id, toInput(expense.shares[m.id])])),
+  };
+}
+
+/** Paise as the text a person would type: 45050 is "450.50". */
+function toInput(cents: number) {
+  return (cents / 100).toFixed(2).replace(/\.00$/, '');
 }
 
 function ExpenseForm({
+  expense,
   group,
   groups,
   onPickGroup,
 }: {
+  expense?: Expense;
   group: Group;
   groups: Group[];
   onPickGroup: (id: string) => void;
 }) {
-  const { addExpense, saving } = useStore();
+  const { addExpense, updateExpense, deleteExpense, saving } = useStore();
+  const [saved] = useState(() => (expense ? savedSplit(expense, group) : null));
   // Chosen once, so saving again after a lost reply adds nothing twice.
-  const [id] = useState(newId);
-  const [description, setDescription] = useState('');
-  const [amount, setAmount] = useState('');
-  const [paidBy, setPaidBy] = useState(ME);
-  const [date, setDate] = useState(() => toDay(new Date()));
-  const [mode, setMode] = useState<Mode>('equal');
-  const [left, setLeft] = useState<string[]>([]);
-  const [exact, setExact] = useState<Record<string, string>>({});
+  const [id] = useState(() => expense?.id ?? newId());
+  const [description, setDescription] = useState(expense?.description ?? '');
+  const [amount, setAmount] = useState(expense ? toInput(expense.amountCents) : '');
+  const [paidBy, setPaidBy] = useState(expense?.paidBy ?? ME);
+  const [date, setDate] = useState(() => expense?.date ?? toDay(new Date()));
+  const [mode, setMode] = useState<Mode>(saved?.mode ?? 'equal');
+  const [left, setLeft] = useState<string[]>(saved?.left ?? []);
+  const [exact, setExact] = useState<Record<string, string>>(saved?.exact ?? {});
   const [percent, setPercent] = useState<Record<string, string>>({});
   const [open, setOpen] = useState<'payer' | 'group' | null>(null);
 
@@ -108,7 +159,7 @@ function ExpenseForm({
     included.forEach((m, i) => {
       if (parts![i] > 0) shares[m.id] = parts![i];
     });
-    const saved = await addExpense({
+    const done = await (expense ? updateExpense : addExpense)({
       id,
       groupId: group.id,
       description: description.trim(),
@@ -117,14 +168,36 @@ function ExpenseForm({
       shares,
       date,
     });
-    if (saved) goBack();
+    if (done) goBack();
   };
 
-  return (
-    <Screen footer={<Button label="Save expense" onPress={save} disabled={!valid || saving} />}>
-      <Header title="Add expense" subtitle={`in ${group.name}`} icon="close" />
+  const askDelete = () =>
+    confirm(
+      `Delete “${expense!.description}”?`,
+      'Balances are recalculated without it.',
+      'Delete',
+      async () => {
+        if (await deleteExpense(expense!.id)) goBack();
+      }
+    );
 
-      {groups.length > 1 && (
+  return (
+    <Screen
+      footer={
+        <Button
+          label={expense ? 'Save changes' : 'Save expense'}
+          onPress={save}
+          disabled={!valid || saving}
+        />
+      }
+    >
+      <Header
+        title={expense ? 'Edit expense' : 'Add expense'}
+        subtitle={`in ${group.name}`}
+        icon="close"
+      />
+
+      {!expense && groups.length > 1 && (
         <Dropdown
           label="Group"
           value={group.name}
@@ -268,6 +341,10 @@ function ExpenseForm({
           );
         })}
       </Card>
+
+      {expense && (
+        <Button label="Delete expense" variant="danger" onPress={askDelete} disabled={saving} />
+      )}
     </Screen>
   );
 }

@@ -159,14 +159,9 @@ export default function GroupDetail() {
                       key={expense.id}
                       style={styles.row}
                       accessibilityRole="button"
-                      accessibilityHint="Deletes this expense after asking"
+                      accessibilityHint="Opens this expense to edit or delete it"
                       onPress={() =>
-                        confirm(
-                          `Delete “${expense.description}”?`,
-                          'Balances are recalculated without it.',
-                          'Delete',
-                          () => store.deleteExpense(expense.id)
-                        )
+                        router.push({ pathname: '/add-expense', params: { expenseId: expense.id } })
                       }
                     >
                       <View style={styles.rowIcon}>

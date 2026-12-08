@@ -33,6 +33,7 @@ type Actions = {
   saveGroup: (group: Group) => Promise<boolean>;
   deleteGroup: (id: string) => Promise<boolean>;
   addExpense: (expense: Omit<Expense, 'createdAt'>) => Promise<boolean>;
+  updateExpense: (expense: Omit<Expense, 'createdAt'>) => Promise<boolean>;
   deleteExpense: (id: string) => Promise<boolean>;
   addPayment: (payment: Omit<Payment, 'createdAt'>) => Promise<boolean>;
   deletePayment: (id: string) => Promise<boolean>;
@@ -186,6 +187,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addExpense: (body) =>
         save(async (token) => {
           const expense = await request<Expense>('POST', '/expenses', { token, body });
+          setData((d) => ({ ...d, expenses: upsert(d.expenses, expense) }));
+        }),
+      updateExpense: (body) =>
+        save(async (token) => {
+          const expense = await request<Expense>('PUT', `/expenses/${body.id}`, { token, body });
           setData((d) => ({ ...d, expenses: upsert(d.expenses, expense) }));
         }),
       deleteExpense: (id) =>
