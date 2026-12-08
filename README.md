@@ -1,6 +1,6 @@
-# Split App (mobile)
+# Duesly (mobile)
 
-React Native (Expo) version of the Angular app in the `split-app` repository.
+React Native (Expo) app for splitting group expenses.
 
 ## Run on a phone
 

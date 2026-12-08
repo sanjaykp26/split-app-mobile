@@ -7,7 +7,8 @@ import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk/700Bold';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Loader } from '@/components/loader';
 import { colors } from '@/components/theme';
 import { Button, Empty } from '@/components/ui';
 import { StoreProvider, useStore } from '@/lib/store';
@@ -22,7 +23,7 @@ export default function RootLayout() {
     SpaceGrotesk_700Bold,
   });
   // If a font fails to load, carry on with the system font.
-  if (!loaded && !error) return null;
+  if (!loaded && !error) return <Loader />;
 
   return (
     <StoreProvider>
@@ -36,11 +37,7 @@ function Screens() {
   const { status, problem, retry, signOut } = useStore();
 
   if (status === 'loading') {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={colors.accent} />
-      </View>
-    );
+    return <Loader />;
   }
   if (status === 'offline') {
     return (

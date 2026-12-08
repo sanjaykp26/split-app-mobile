@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts } from '@/components/theme';
 import { Button, Empty, Field, PageTitle, Screen } from '@/components/ui';
 import { useStore } from '@/lib/store';
@@ -32,6 +32,12 @@ export default function SignIn() {
   return (
     <Screen>
       <View style={styles.intro}>
+        <Image
+          source={require('../../assets/logo.png')}
+          style={styles.logo}
+          resizeMode="contain"
+          accessibilityLabel="Duesly"
+        />
         <PageTitle>{creating ? 'Create your account' : 'Welcome back'}</PageTitle>
         <Empty>Split expenses with friends, and keep them on all your devices.</Empty>
       </View>
@@ -82,7 +88,8 @@ export default function SignIn() {
 }
 
 const styles = StyleSheet.create({
-  intro: { gap: 6, paddingTop: 40 },
+  intro: { gap: 6, paddingTop: 24 },
+  logo: { width: 150, height: 139, alignSelf: 'center', marginBottom: 12 },
   switch: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   link: { fontFamily: fonts.semi, fontSize: 14, color: colors.accent },
 });
